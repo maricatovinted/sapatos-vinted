@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Sapatos">
+<meta name="theme-color" content="#0c0f1d">
+<title>Gestor de Sapatos · Vinted</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%237c5cff'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle'%3E👟%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0c0f1d; --card:#121627; --card2:#161a2b; --border:#22284a; --border2:#2a3050;
+  --text:#e8eaf2; --muted:#8b8fa3; --accent:#7c5cff; --accent-soft:#b9a8ff;
+  --green:#3ecf8e; --red:#f36c6c; --blue:#5b8def; --orange:#e6a23c;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  background:var(--bg); color:var(--text);
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  padding:calc(env(safe-area-inset-top) + 18px) 14px calc(env(safe-area-inset-bottom) + 60px);
+}
+.wrap{max-width:760px;margin:0 auto}
+.eyebrow{font-size:11px;letter-spacing:.2em;color:var(--accent);font-weight:700;text-transform:uppercase}
+h1{font-size:26px;font-weight:800;margin:4px 0 18px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.stat .t{font-size:11px;color:var(--muted);margin-bottom:4px}
+.stat .v{font-size:20px;font-weight:800}
+button{font-family:inherit;cursor:pointer}
+.btn-add{width:100%;padding:13px;background:var(--accent);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:700;margin-bottom:18px}
+.form{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:16px;margin-bottom:18px;display:none}
+.form.aberto{display:block}
+.form h2{font-size:15px;font-weight:700;margin-bottom:12px}
+label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;display:block;font-weight:600}
+input,select{
+  background:var(--card2);border:1px solid var(--border2);border-radius:8px;
+  color:var(--text);padding:9px 12px;font-size:16px;width:100%;font-family:inherit;outline:none;
+  -webkit-appearance:none;appearance:none;
+}
+input:focus,select:focus{border-color:var(--accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.full{grid-column:1/-1}
+.foto-btn{width:100%;padding:16px;background:var(--card2);border:2px dashed var(--border2);border-radius:10px;color:var(--muted);font-size:13.5px}
+.foto-preview{display:flex;gap:10px;align-items:center}
+.foto-preview img{width:90px;height:90px;object-fit:cover;border-radius:10px;border:1px solid var(--border2)}
+.foto-preview .col{display:flex;flex-direction:column;gap:6px}
+.btn-mini{background:var(--border);border:1px solid var(--border2);border-radius:8px;color:var(--accent-soft);padding:7px 12px;font-size:12.5px;font-weight:600}
+.btn-mini.perigo{background:transparent;border-color:#3a2030;color:var(--red)}
+.acoes{display:flex;gap:8px;margin-top:14px}
+.btn-ok{flex:1;padding:11px;background:var(--accent);border:none;border-radius:10px;color:#fff;font-weight:700;font-size:14px}
+.btn-cancel{padding:11px 16px;background:transparent;border:1px solid var(--border2);border-radius:10px;color:var(--muted);font-weight:600;font-size:14px}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.chip{padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid var(--border2);background:transparent;color:var(--muted)}
+.chip.ativo{border-color:var(--accent);background:rgba(124,92,255,.15);color:var(--accent-soft)}
+#pesquisa{margin-bottom:14px}
+.vazio{text-align:center;color:var(--muted);padding:40px 0;font-size:14px}
+.lista{display:flex;flex-direction:column;gap:10px}
+.item{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px 14px}
+.item-topo{display:flex;gap:12px}
+.thumb{width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--border2);flex-shrink:0}
+.thumb-vazio{width:64px;height:64px;border-radius:10px;background:var(--card2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.item-info{flex:1;min-width:0;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.nome{font-weight:700;font-size:15px}
+.nome span{font-weight:500;color:#c3c6d4}
+.detalhe{font-size:12.5px;color:var(--muted);margin-top:3px}
+.preco{font-size:18px;font-weight:800;text-align:right}
+.lucro{font-size:11.5px;text-align:right}
+.item-acoes{display:flex;gap:6px;margin-top:11px;flex-wrap:wrap;align-items:center}
+.sel-estado{width:auto;font-size:12.5px;font-weight:700;padding:5px 8px;border-radius:8px}
+.spacer{flex:1}
+.btn-item{background:transparent;border:1px solid var(--border2);border-radius:8px;color:var(--muted);padding:5px 11px;font-size:12.5px}
+.btn-item.perigo{border-color:#3a2030;color:var(--red)}
+.rodape{margin-top:18px;font-size:12.5px;color:var(--muted);text-align:center}
+#modal{position:fixed;inset:0;background:rgba(5,7,15,.92);z-index:100;display:none;align-items:center;justify-content:center;padding:20px}
+#modal.aberto{display:flex}
+#modal img{max-width:100%;max-height:90vh;border-radius:14px}
+.export{display:flex;gap:8px;margin-top:14px}
+.export button{flex:1;padding:9px;background:var(--card2);border:1px solid var(--border2);border-radius:10px;color:var(--muted);font-size:12.5px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Vinted · Inventário</div>
+  <h1>Gestor de Sapatos 👟</h1>
+
+  <div class="stats" id="stats"></div>
+
+  <button class="btn-add" id="btnAdd">+ Adicionar sapato</button>
+
+  <div class="form" id="form">
+    <h2 id="formTitulo">Novo sapato</h2>
+    <input type="file" id="fileFoto" accept="image/*" capture="environment" style="display:none">
+    <div style="margin-bottom:14px">
+      <label>Foto</label>
+      <div id="fotoArea"></div>
+    </div>
+    <div class="grid2">
+      <div><label>Marca</label><input id="fMarca" placeholder="Nike, Zara..."></div>
+      <div><label>Modelo / descrição</label><input id="fModelo" placeholder="Air Force 1 branco"></div>
+      <div><label>Tamanho</label><input id="fTamanho" placeholder="38"></div>
+      <div><label>Condição</label>
+        <select id="fCondicao">
+          <option>Novo com etiqueta</option><option>Novo sem etiqueta</option>
+          <option selected>Muito bom</option><option>Bom</option><option>Satisfatório</option>
+        </select>
+      </div>
+      <div><label>Custo (€)</label><input id="fCusto" type="number" inputmode="decimal" placeholder="0"></div>
+      <div><label>Preço de venda (€)</label>
+        <div style="display:flex;gap:6px">
+          <input id="fPreco" type="number" inputmode="decimal" placeholder="0" style="flex:1">
+          <button class="btn-mini" id="btnSugerir" title="Sugerir preço">💡</button>
+        </div>
+      </div>
+      <div class="full"><label>Notas</label><input id="fNotas" placeholder="Caixa original, pequeno defeito..."></div>
+    </div>
+    <div class="acoes">
+      <button class="btn-ok" id="btnGuardar">Adicionar</button>
+      <button class="btn-cancel" id="btnCancelar">Cancelar</button>
+    </div>
+  </div>
+
+  <div class="filtros" id="filtros"></div>
+  <input id="pesquisa" placeholder="🔍 Pesquisar marca, modelo, tamanho...">
+
+  <div class="vazio" id="vazio" style="display:none"></div>
+  <div class="lista" id="lista"></div>
+  <div class="rodape" id="rodape"></div>
+
+  <div class="export">
+    <button id="btnExport">⬇ Exportar dados</button>
+    <button id="btnImport">⬆ Importar dados</button>
+    <input type="file" id="fileImport" accept=".json" style="display:none">
+  </div>
+</div>
+
+<div id="modal"><img id="modalImg" alt=""></div>
+
+<script>
+// ============ IndexedDB ============
+const DB_NOME = "vinted-sapatos-db";
+let db;
+
+function abrirDB(){
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NOME, 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if(!d.objectStoreNames.contains("sapatos")) d.createObjectStore("sapatos", {keyPath:"id"});
+    };
+    req.onsuccess = e => { db = e.target.result; res(); };
+    req.onerror = () => rej(req.error);
+  });
+}
+function dbTodos(){
+  return new Promise((res, rej) => {
+    const tx = db.transaction("sapatos","readonly").objectStore("sapatos").getAll();
+    tx.onsuccess = () => res(tx.result || []);
+    tx.onerror = () => rej(tx.error);
+  });
+}
+function dbGuardar(item){
+  return new Promise((res, rej) => {
+    const tx = db.transaction("sapatos","readwrite").objectStore("sapatos").put(item);
+    tx.onsuccess = res; tx.onerror = () => rej(tx.error);
+  });
+}
+function dbApagar(id){
+  return new Promise((res, rej) => {
+    const tx = db.transaction("sapatos","readwrite").objectStore("sapatos").delete(id);
+    tx.onsuccess = res; tx.onerror = () => rej(tx.error);
+  });
+}
+
+// ============ Estado ============
+const CONDMULT = {"Novo com etiqueta":1.4,"Novo sem etiqueta":1.2,"Muito bom":1,"Bom":0.75,"Satisfatório":0.5};
+const ESTADOS = ["Por listar","Listado","Reservado","Vendido"];
+const ESTADO_COR = {"Por listar":"#8b8fa3","Listado":"#5b8def","Reservado":"#e6a23c","Vendido":"#3ecf8e"};
+let sapatos = [];
+let editId = null;
+let fotoAtual = null;
+let filtro = "Todos";
+
+// ============ Utilidades ============
+const $ = id => document.getElementById(id);
+
+function sugerirPreco(marca, cond){
+  const m = (marca||"").toLowerCase();
+  let base = 12;
+  if(["nike","adidas","new balance","jordan","asics","salomon","ugg","dr. martens","dr martens","timberland"].some(b=>m.includes(b))) base = 30;
+  else if(["michael kors","guess","tommy hilfiger","lacoste","steve madden","geox","ralph lauren"].some(b=>m.includes(b))) base = 25;
+  else if(["vans","converse","puma","the north face"].some(b=>m.includes(b))) base = 20;
+  else if(m.length) base = 14;
+  return Math.round(base * (CONDMULT[cond] ?? 1));
+}
+
+function comprimirImagem(file){
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const MAX = 600;
+        let {width:w, height:h} = img;
+        if(w > h && w > MAX){ h = h*MAX/w; w = MAX; }
+        else if(h > MAX){ w = w*MAX/h; h = MAX; }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        c.getContext("2d").drawImage(img, 0, 0, w, h);
+        res(c.toDataURL("image/jpeg", 0.65));
+      };
+      img.onerror = rej;
+      img.src = e.target.result;
+    };
+    r.onerror = rej;
+    r.readAsDataURL(file);
+  });
+}
+
+// ============ Render ============
+function renderStats(){
+  const est = sapatos.filter(s=>s.estado!=="Vendido").reduce((a,s)=>a+(s.preco||0),0);
+  const vend = sapatos.filter(s=>s.estado==="Vendido").reduce((a,s)=>a+(s.preco||0),0);
+  const lucro = sapatos.reduce((a,s)=>a+((s.preco||0)-(s.custo||0)),0);
+  $("stats").innerHTML = [
+    ["Artigos", sapatos.length, "var(--text)"],
+    ["Estimado por vender", est.toFixed(0)+" €", "var(--blue)"],
+    ["Vendido", vend.toFixed(0)+" €", "var(--green)"],
+    ["Lucro potencial", lucro.toFixed(0)+" €", lucro>=0?"var(--green)":"var(--red)"],
+  ].map(([t,v,c])=>`<div class="stat"><div class="t">${t}</div><div class="v" style="color:${c}">${v}</div></div>`).join("");
+}
+
+function renderFiltros(){
+  $("filtros").innerHTML = ["Todos",...ESTADOS].map(f=>
+    `<button class="chip ${filtro===f?'ativo':''}" data-f="${f}">${f}</button>`).join("");
+  $("filtros").querySelectorAll(".chip").forEach(b=>
+    b.onclick = () => { filtro = b.dataset.f; renderTudo(); });
+}
+
+function esc(t){ return (t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function renderLista(){
+  const q = $("pesquisa").value.toLowerCase();
+  const vis = sapatos.filter(s=>{
+    const okF = filtro==="Todos" || s.estado===filtro;
+    const okQ = !q || `${s.marca} ${s.modelo} ${s.tamanho}`.toLowerCase().includes(q);
+    return okF && okQ;
+  }).sort((a,b)=>b.id-a.id);
+
+  $("vazio").style.display = vis.length ? "none" : "block";
+  $("vazio").textContent = sapatos.length===0
+    ? "Ainda não tens sapatos registados. Adiciona o primeiro!"
+    : "Nenhum resultado com estes filtros.";
+
+  $("lista").innerHTML = vis.map(s=>{
+    const lucro = (s.preco||0)-(s.custo||0);
+    const foto = s.foto
+      ? `<img class="thumb" src="${s.foto}" data-modal="${s.id}" alt="">`
+      : `<div class="thumb-vazio">👟</div>`;
+    return `<div class="item">
+      <div class="item-topo">
+        ${foto}
+        <div class="item-info">
+          <div style="min-width:0">
+            <div class="nome">${esc(s.marca)}${s.modelo?` <span>· ${esc(s.modelo)}</span>`:""}</div>
+            <div class="detalhe">${s.tamanho?`Tam. ${esc(s.tamanho)} · `:""}${esc(s.condicao)}${s.notas?` · ${esc(s.notas)}`:""}</div>
+          </div>
+          <div>
+            <div class="preco">${(s.preco||0).toFixed(0)} €</div>
+            <div class="lucro" style="color:${lucro>=0?'var(--green)':'var(--red)'}">${lucro>=0?"+":""}${lucro.toFixed(0)} € lucro</div>
+          </div>
+        </div>
+      </div>
+      <div class="item-acoes">
+        <select class="sel-estado" data-estado="${s.id}" style="border-color:${ESTADO_COR[s.estado]}55;color:${ESTADO_COR[s.estado]};background:var(--card2)">
+          ${ESTADOS.map(e=>`<option ${e===s.estado?"selected":""}>${e}</option>`).join("")}
+        </select>
+        <div class="spacer"></div>
+        <button class="btn-item" data-edit="${s.id}">Editar</button>
+        <button class="btn-item perigo" data-del="${s.id}">Apagar</button>
+      </div>
+    </div>`;
+  }).join("");
+
+  // handlers
+  $("lista").querySelectorAll("[data-estado]").forEach(sel=>{
+    sel.onchange = async () => {
+      const s = sapatos.find(x=>x.id==sel.dataset.estado);
+      s.estado = sel.value;
+      await dbGuardar(s);
+      renderTudo();
+    };
+  });
+  $("lista").querySelectorAll("[data-edit]").forEach(b=>{
+    b.onclick = () => abrirForm(sapatos.find(x=>x.id==b.dataset.edit));
+  });
+  $("lista").querySelectorAll("[data-del]").forEach(b=>{
+    b.onclick = async () => {
+      if(!confirm("Apagar este sapato?")) return;
+      await dbApagar(Number(b.dataset.del));
+      sapatos = sapatos.filter(x=>x.id!=b.dataset.del);
+      renderTudo();
+    };
+  });
+  $("lista").querySelectorAll("[data-modal]").forEach(img=>{
+    img.onclick = () => {
+      $("modalImg").src = img.src;
+      $("modal").classList.add("aberto");
+    };
+  });
+
+  const vendidos = sapatos.filter(s=>s.estado==="Vendido").length;
+  const custo = sapatos.reduce((a,s)=>a+(s.custo||0),0);
+  $("rodape").textContent = sapatos.length
+    ? `Investimento total: ${custo.toFixed(0)} € · ${vendidos} vendidos de ${sapatos.length}`
+    : "";
+}
+
+function renderFotoArea(){
+  const a = $("fotoArea");
+  if(fotoAtual){
+    a.innerHTML = `<div class="foto-preview">
+      <img src="${fotoAtual}" alt="">
+      <div class="col">
+        <button class="btn-mini" id="btnTrocarFoto">Trocar foto</button>
+        <button class="btn-mini perigo" id="btnRemoverFoto">Remover</button>
+      </div></div>`;
+    $("btnTrocarFoto").onclick = () => $("fileFoto").click();
+    $("btnRemoverFoto").onclick = () => { fotoAtual = null; renderFotoArea(); };
+  } else {
+    a.innerHTML = `<button class="foto-btn" id="btnFoto">📷 Tirar foto ou escolher da galeria</button>`;
+    $("btnFoto").onclick = () => $("fileFoto").click();
+  }
+}
+
+function renderTudo(){ renderStats(); renderFiltros(); renderLista(); }
+
+// ============ Formulário ============
+function abrirForm(s){
+  editId = s ? s.id : null;
+  fotoAtual = s?.foto || null;
+  $("formTitulo").textContent = s ? "Editar sapato" : "Novo sapato";
+  $("btnGuardar").textContent = s ? "Guardar alterações" : "Adicionar";
+  $("fMarca").value = s?.marca || "";
+  $("fModelo").value = s?.modelo || "";
+  $("fTamanho").value = s?.tamanho || "";
+  $("fCondicao").value = s?.condicao || "Muito bom";
+  $("fCusto").value = s?.custo ?? "";
+  $("fPreco").value = s?.preco ?? "";
+  $("fNotas").value = s?.notas || "";
+  renderFotoArea();
+  $("form").classList.add("aberto");
+  $("btnAdd").style.display = "none";
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+function fecharForm(){
+  $("form").classList.remove("aberto");
+  $("btnAdd").style.display = "block";
+  editId = null; fotoAtual = null;
+}
+
+$("btnAdd").onclick = () => abrirForm(null);
+$("btnCancelar").onclick = fecharForm;
+$("btnSugerir").onclick = () => {
+  $("fPreco").value = sugerirPreco($("fMarca").value, $("fCondicao").value);
+};
+$("fileFoto").onchange = async e => {
+  const f = e.target.files?.[0];
+  if(!f) return;
+  try { fotoAtual = await comprimirImagem(f); renderFotoArea(); }
+  catch(err){ alert("Erro ao processar a foto."); }
+  e.target.value = "";
+};
+$("btnGuardar").onclick = async () => {
+  const marca = $("fMarca").value.trim();
+  const modelo = $("fModelo").value.trim();
+  if(!marca && !modelo){ alert("Preenche pelo menos a marca ou o modelo."); return; }
+  const item = {
+    id: editId ?? Date.now(),
+    marca, modelo,
+    tamanho: $("fTamanho").value.trim(),
+    condicao: $("fCondicao").value,
+    custo: parseFloat($("fCusto").value) || 0,
+    preco: parseFloat($("fPreco").value) || 0,
+    notas: $("fNotas").value.trim(),
+    estado: editId ? sapatos.find(x=>x.id===editId).estado : "Por listar",
+    foto: fotoAtual,
+  };
+  await dbGuardar(item);
+  if(editId) sapatos = sapatos.map(x=>x.id===editId?item:x);
+  else sapatos.unshift(item);
+  fecharForm();
+  renderTudo();
+};
+
+$("pesquisa").oninput = renderLista;
+$("modal").onclick = () => $("modal").classList.remove("aberto");
+
+// ============ Exportar / Importar (backup) ============
+$("btnExport").onclick = () => {
+  const blob = new Blob([JSON.stringify(sapatos)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `sapatos-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+};
+$("btnImport").onclick = () => $("fileImport").click();
+$("fileImport").onchange = async e => {
+  const f = e.target.files?.[0];
+  if(!f) return;
+  try {
+    const dados = JSON.parse(await f.text());
+    if(!Array.isArray(dados)) throw new Error();
+    for(const s of dados) await dbGuardar(s);
+    sapatos = await dbTodos();
+    renderTudo();
+    alert(`Importados ${dados.length} sapatos.`);
+  } catch { alert("Ficheiro inválido."); }
+  e.target.value = "";
+};
+
+// ============ Arranque ============
+(async () => {
+  await abrirDB();
+  sapatos = await dbTodos();
+  renderTudo();
+  // Pedir armazenamento persistente (evita que o iOS limpe os dados)
+  if(navigator.storage?.persist) navigator.storage.persist();
+})();
+</script>
+</body>
+</html>
